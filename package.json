@@ -1,0 +1,22 @@
+{
+  "name": "memopaper",
+  "version": "1.0.0",
+  "description": "CLI-first cross-device memo buffer for developers and agents",
+  "type": "module",
+  "bin": { "memopaper": "./dist/index.js" },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "commander": "^12.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsx": "^4.7.0",
+    "vitest": "^1.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

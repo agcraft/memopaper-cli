@@ -1,0 +1,45 @@
+import { homedir } from "os"
+import { join } from "path"
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "fs"
+
+const CONFIG_DIR = join(homedir(), ".memopaper")
+const CONFIG_PATH = join(CONFIG_DIR, "config.json")
+
+export interface Config {
+  api_url: string
+  api_key: string
+  max_bytes: number
+}
+
+export const defaultConfig: Config = {
+  api_url: "https://memopaper.vercel.app",
+  api_key: "",
+  max_bytes: 2048,
+}
+
+export function readConfig(): Config {
+  if (!existsSync(CONFIG_PATH)) return { ...defaultConfig }
+  try {
+    const raw = JSON.parse(readFileSync(CONFIG_PATH, "utf-8"))
+    const merged = { ...defaultConfig, ...raw }
+    if (
+      typeof merged.max_bytes !== "number" ||
+      !Number.isInteger(merged.max_bytes) ||
+      merged.max_bytes <= 0
+    ) {
+      merged.max_bytes = defaultConfig.max_bytes
+    }
+    return merged
+  } catch {
+    return { ...defaultConfig }
+  }
+}
+
+export function writeConfig(config: Config): void {
+  try {
+    mkdirSync(CONFIG_DIR, { recursive: true })
+    writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2))
+  } catch (error) {
+    throw new Error(`설정 파일을 저장할 수 없습니다: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
