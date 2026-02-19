@@ -7,11 +7,36 @@ export interface Memo {
   updated_at: string | null
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function assertMemo(value: unknown): Memo {
+  if (
+    typeof value !== "object" || value === null ||
+    typeof (value as Record<string, unknown>).id !== "string" ||
+    !UUID_REGEX.test((value as Record<string, unknown>).id as string) ||
+    typeof (value as Record<string, unknown>).text !== "string" ||
+    typeof (value as Record<string, unknown>).group !== "string"
+  ) {
+    throw new Error("Unexpected response format from API")
+  }
+  return value as Memo
+}
+
 export class MemoApiClient {
   constructor(
     private baseUrl: string,
     private apiKey: string
-  ) {}
+  ) {
+    let parsed: URL
+    try {
+      parsed = new URL(baseUrl)
+    } catch {
+      throw new Error(`Invalid api_url: "${baseUrl}"`)
+    }
+    if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
+      process.stderr.write("WARNING: api_url is not HTTPS. API key will be sent in plaintext.\n")
+    }
+  }
 
   private async request<T>(path: string, options?: RequestInit): Promise<T> {
     const res = await fetch(`${this.baseUrl}/api${path}`, {
@@ -33,10 +58,11 @@ export class MemoApiClient {
   }
 
   async create(data: { text: string; group?: string; visibility?: string }): Promise<Memo> {
-    return this.request<Memo>("/memos", {
+    const res = await this.request<unknown>("/memos", {
       method: "POST",
       body: JSON.stringify(data),
     })
+    return assertMemo(res)
   }
 
   async list(params: { group?: string; visibility?: string; limit?: number; offset?: number; order?: "asc" | "desc" } = {}): Promise<{ data: Memo[]; total: number }> {
@@ -55,12 +81,14 @@ export class MemoApiClient {
   }
 
   async get(uuid: string): Promise<Memo> {
-    return this.request(`/memos/${uuid}`)
+    const res = await this.request<unknown>(`/memos/${encodeURIComponent(uuid)}`)
+    return assertMemo(res)
   }
 
   async pop(group?: string): Promise<Memo> {
     const qs = group ? `?group=${encodeURIComponent(group)}` : ""
-    return this.request(`/memos/pop${qs}`, { method: "DELETE" })
+    const res = await this.request<unknown>(`/memos/pop${qs}`, { method: "DELETE" })
+    return assertMemo(res)
   }
 
   async delete(uuid: string): Promise<void> {
@@ -68,10 +96,11 @@ export class MemoApiClient {
   }
 
   async edit(uuid: string, text: string): Promise<Memo> {
-    return this.request(`/memos/${uuid}`, {
+    const res = await this.request<unknown>(`/memos/${encodeURIComponent(uuid)}`, {
       method: "PUT",
       body: JSON.stringify({ text }),
     })
+    return assertMemo(res)
   }
 
   async stats(): Promise<{ total: number; groups: { group: string; count: number }[] }> {
