@@ -59,3 +59,14 @@ export async function promptConfirm(question: string): Promise<boolean> {
     })
   })
 }
+
+export async function promptInput(question: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout })
+    rl.on("error", (error) => reject(error))
+    rl.question(question, (answer) => {
+      rl.close()
+      resolve(answer.trim())
+    })
+  })
+}
