@@ -27,7 +27,7 @@ export class MemoApiClient {
 
     const body = await res.json()
     if (!res.ok) {
-      throw new Error(body?.error?.message ?? `API 오류: ${res.status}`)
+      throw new Error(body?.error?.message ?? `API error: ${res.status}`)
     }
     return body as T
   }

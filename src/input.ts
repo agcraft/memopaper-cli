@@ -29,11 +29,11 @@ export async function readFromFile(filePath: string): Promise<string> {
     return readFileSync(filePath, "utf-8")
   } catch (err: unknown) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") {
-      throw Object.assign(new Error(`파일을 찾을 수 없습니다: ${filePath}`), { code: "NOT_FOUND" })
+      throw Object.assign(new Error(`File not found: ${filePath}`), { code: "NOT_FOUND" })
     }
     const message = err instanceof Error ? err.message : String(err)
     throw Object.assign(
-      new Error(`파일을 읽을 수 없습니다: ${message}`),
+      new Error(`Failed to read file: ${message}`),
       { code: "READ_ERROR" }
     )
   }

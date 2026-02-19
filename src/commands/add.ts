@@ -20,8 +20,8 @@ export interface BuildAddTextOptions {
 }
 
 export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAddTextOptions): Promise<string | null> {
-  if (file && text) throw Object.assign(new Error("--file과 텍스트 인자는 동시에 사용할 수 없습니다"), { code: "CONFLICTING_OPTIONS" })
-  if (file && stdinText) throw Object.assign(new Error("stdin과 --file은 동시에 사용할 수 없습니다"), { code: "CONFLICTING_OPTIONS" })
+  if (file && text) throw Object.assign(new Error("--file and text argument cannot be used together"), { code: "CONFLICTING_OPTIONS" })
+  if (file && stdinText) throw Object.assign(new Error("stdin and --file cannot be used together"), { code: "CONFLICTING_OPTIONS" })
 
   let content: string
 
@@ -38,7 +38,7 @@ export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAdd
 
   const { bytes } = validation
   const confirmed = await promptConfirm(
-    `파일이 ${bytes}바이트입니다 (최대 ${maxBytes}). 잘라서 저장할까요? [y/N] `
+    `Input is ${bytes} bytes (max ${maxBytes}). Truncate and save? [y/N] `
   )
   if (!confirmed) return null
   return safeTruncate(content, maxBytes)
@@ -47,10 +47,10 @@ export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAdd
 export function registerAddCommand(program: Command) {
   program
     .command("add [text]")
-    .description("메모 추가")
-    .option("--file <path>", "파일에서 내용을 읽어 메모로 저장")
-    .option("-g, --group <group>", "그룹 (기본: inbox)")
-    .option("--public", "공개 메모로 저장")
+    .description("Add a memo")
+    .option("--file <path>", "read content from file")
+    .option("-g, --group <group>", "group (default: inbox)")
+    .option("--public", "save as public memo")
     .action(async (text: string | undefined, options: { file?: string; group?: string; public?: boolean }) => {
       const config = readConfig()
 
@@ -78,13 +78,13 @@ export function registerAddCommand(program: Command) {
       if (content === null) { process.exitCode = 0; return }
 
       if (!content.trim()) {
-        console.error("메모 내용이 비어 있습니다")
+        console.error("Memo content is empty")
         process.exitCode = 4
         return
       }
 
       if (!config.api_key) {
-        console.error("API 키가 설정되지 않았습니다. 'memopaper init'을 실행하세요.")
+        console.error("API key not configured. Run 'memopaper init'.")
         process.exitCode = 1
         return
       }
@@ -97,10 +97,10 @@ export function registerAddCommand(program: Command) {
           group: options.group,
           visibility: options.public ? "public" : "private",
         })
-        console.log(`✓ 저장됨 [@${memo.group}] ${memo.id.slice(0, 8)}`)
+        console.log(`✓ saved [@${memo.group}] ${memo.id.slice(0, 8)}`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
-        console.error(`저장 실패: ${message}`)
+        console.error(`Failed to save: ${message}`)
         process.exitCode = 1
       }
     })

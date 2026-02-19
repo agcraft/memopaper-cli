@@ -40,6 +40,6 @@ export function writeConfig(config: Config): void {
     mkdirSync(CONFIG_DIR, { recursive: true })
     writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2))
   } catch (error) {
-    throw new Error(`설정 파일을 저장할 수 없습니다: ${error instanceof Error ? error.message : String(error)}`)
+    throw new Error(`Failed to save config: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
