@@ -2,9 +2,9 @@ import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient } from "../client.js"
 
-export function registerFirstCommand(program: Command) {
+export function registerOldestCommand(program: Command) {
   program
-    .command("first")
+    .command("oldest")
     .description("Get the oldest memo")
     .option("-g, --group <group>", "group filter")
     .action(async (options: { group?: string }) => {
