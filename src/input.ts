@@ -1,4 +1,6 @@
-import { readFileSync } from "fs"
+import { readFileSync, statSync } from "fs"
+
+const MAX_FILE_SIZE = 1024 * 1024 // 1 MB
 import { createInterface } from "readline"
 
 export function countBytes(text: string): number {
@@ -26,11 +28,20 @@ export function validateInput(text: string, maxBytes: number): ValidateResult {
 
 export async function readFromFile(filePath: string): Promise<string> {
   try {
+    const stat = statSync(filePath)
+    if (stat.size > MAX_FILE_SIZE) {
+      throw Object.assign(
+        new Error(`File too large: ${stat.size} bytes (max ${MAX_FILE_SIZE})`),
+        { code: "FILE_TOO_LARGE" }
+      )
+    }
     return readFileSync(filePath, "utf-8")
   } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+    const code = (err as NodeJS.ErrnoException).code
+    if (code === "ENOENT") {
       throw Object.assign(new Error(`File not found: ${filePath}`), { code: "NOT_FOUND" })
     }
+    if (code === "FILE_TOO_LARGE") throw err
     const message = err instanceof Error ? err.message : String(err)
     throw Object.assign(
       new Error(`Failed to read file: ${message}`),
