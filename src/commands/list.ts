@@ -1,0 +1,46 @@
+import { Command } from "commander"
+import { readConfig } from "../config.js"
+import { MemoApiClient } from "../client.js"
+
+export function registerListCommand(program: Command) {
+  program
+    .command("list")
+    .description("List memos")
+    .option("-g, --group <group>", "group filter")
+    .option("-n, --limit <number>", "max count (default: 20)", "20")
+    .action(async (options: { group?: string; limit: string }) => {
+      const config = readConfig()
+
+      if (!config.api_key) {
+        console.error("API key not configured. Run 'memopaper init'.")
+        process.exitCode = 1
+        return
+      }
+
+      const client = new MemoApiClient(config.api_url, config.api_key)
+
+      try {
+        const result = await client.list({
+          group: options.group,
+          limit: parseInt(options.limit, 10),
+        })
+
+        if (result.data.length === 0) {
+          console.error(options.group ? `No memos in @${options.group}` : "No memos")
+          process.exitCode = 1
+          return
+        }
+
+        for (let i = 0; i < result.data.length; i++) {
+          const m = result.data[i]!
+          const preview = m.text.length > 80 ? m.text.slice(0, 80) + "…" : m.text
+          console.log(`${i + 1}. @${m.group}  ${preview}`)
+        }
+        console.log(`\n${result.data.length} / ${result.total} memos`)
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err)
+        console.error(`Failed to fetch: ${message}`)
+        process.exitCode = 1
+      }
+    })
+}
