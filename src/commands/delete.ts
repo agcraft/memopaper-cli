@@ -27,7 +27,7 @@ export function registerDeleteCommand(program: Command) {
           return
         }
         await client.delete(uuid)
-        console.log(`✓ deleted (${uuid.slice(0, 8)})`)
+        console.log(`✓ deleted (${uuid})`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to delete: ${message}`)

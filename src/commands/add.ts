@@ -54,7 +54,7 @@ export function registerAddCommand(program: Command) {
     .action(async (text: string | undefined, options: { file?: string; group?: string; public?: boolean }) => {
       const config = readConfig()
 
-      // stdin 감지: --file 또는 텍스트 인자가 있으면 stdin 무시, TTY면 stdin 무시
+      // stdin detection: skip stdin if --file or text arg is given, or if TTY
       const stdinText = (options.file || text || isStdinInteractive()) ? null : await readFromStdin()
 
       let content: string | null
@@ -97,7 +97,7 @@ export function registerAddCommand(program: Command) {
           group: options.group,
           visibility: options.public ? "public" : "private",
         })
-        console.log(`✓ saved [@${memo.group}] ${memo.id.slice(0, 8)}`)
+        console.log(`✓ saved [@${memo.group}] ${memo.id}`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to save: ${message}`)

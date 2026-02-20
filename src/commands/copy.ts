@@ -62,7 +62,7 @@ export function registerCopyCommand(program: Command) {
 
         const memo = result.data[0]
         await copyToClipboard(memo.text)
-        console.log(`✓ copied to clipboard [@${memo.group}] ${memo.id.slice(0, 8)}`)
+        console.log(`✓ copied to clipboard [@${memo.group}] ${memo.id}`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to copy: ${message}`)

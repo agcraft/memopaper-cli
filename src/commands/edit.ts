@@ -27,7 +27,7 @@ export function registerEditCommand(program: Command) {
           return
         }
         const memo = await client.edit(uuid, text)
-        console.log(`✓ updated [@${memo.group}] ${memo.id.slice(0, 8)}`)
+        console.log(`✓ updated [@${memo.group}] ${memo.id}`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to edit: ${message}`)
