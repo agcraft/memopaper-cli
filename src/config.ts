@@ -12,7 +12,7 @@ export interface Config {
 }
 
 export const defaultConfig: Config = {
-  api_url: "https://memopaper.vercel.app",
+  api_url: "https://memopaper.dev",
   api_key: "",
   max_bytes: 2048,
 }
