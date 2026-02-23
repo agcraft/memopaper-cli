@@ -1,6 +1,6 @@
-# memopaper-cli
+# memopaper
 
-CLI client for [memopaper](https://github.com/agcraft/memopaper) — store and retrieve memos from your terminal.
+CLI client for [memopaper](https://memopaper.dev) — store and retrieve memos from your terminal.
 
 ## Installation
 
@@ -10,22 +10,29 @@ npm install -g memopaper
 
 ## Setup
 
-Create `~/.memopaper/config.json`:
-
-```json
-{
-  "api_url": "https://your-memopaper-instance.com",
-  "api_key": "mp_..."
-}
+```bash
+memopaper init
 ```
 
-Get your API key from the web dashboard under **Dashboard → API Keys**.
+Enter your API key when prompted. Get one at [memopaper.dev](https://memopaper.dev) under **Dashboard → API Keys**.
 
 ## Commands
 
-### `add`
+| Command | Description |
+|---------|-------------|
+| `init` | Configure API key |
+| `add` | Save a memo |
+| `list` | List memos |
+| `get <uuid\|index>` | Get a memo by UUID or index (1=latest) |
+| `latest` | Get the latest memo |
+| `oldest` | Get the oldest memo |
+| `pop` | Get and delete the latest memo |
+| `delete <uuid\|index>` | Delete a memo |
+| `edit <uuid\|index> <text>` | Edit a memo's text |
+| `copy` | Copy the latest memo to clipboard |
+| `stats` | Show memo count by group |
 
-Save a memo.
+### `add`
 
 ```bash
 memopaper add "text"                   # save to inbox
@@ -35,26 +42,39 @@ memopaper add --file path/to/file.txt  # save file contents
 echo "text" | memopaper add            # pipe from stdin
 ```
 
-### `copy`
-
-Copy the latest memo to clipboard.
+### `list`
 
 ```bash
-memopaper copy           # latest memo from inbox
-memopaper copy -g work   # latest memo from a group
+memopaper list              # list inbox
+memopaper list -g work      # list a group
+memopaper list -n 50        # show up to 50 memos
 ```
 
-Handles encoding correctly on Windows (PowerShell), macOS (pbcopy), and Linux (xclip).
+### `get`
 
-## Config Reference
+```bash
+memopaper get 1             # latest memo
+memopaper get 2 -g work     # 2nd latest in @work
+memopaper get <uuid>        # by UUID
+```
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `api_url` | `https://memopaper.vercel.app` | API base URL |
-| `api_key` | `""` | Bearer token for authentication |
-| `max_bytes` | `2048` | Max memo size in bytes |
+### `pop`
+
+```bash
+memopaper pop               # read + delete latest from inbox
+memopaper pop -g work       # read + delete latest from @work
+```
+
+### `copy`
+
+```bash
+memopaper copy              # copy latest memo to clipboard
+memopaper copy -g work      # copy latest from @work
+```
+
+Supports macOS (`pbcopy`), Linux (`xclip`), and Windows (PowerShell).
 
 ## Related
 
-- [memopaper](https://github.com/agcraft/memopaper) — REST API + web dashboard
-- [memopaper-mcp](https://github.com/agcraft/memopaper-mcp) — MCP server for AI agents
+- [memopaper.dev](https://memopaper.dev) — web dashboard
+- [memopaper-mcp](https://www.npmjs.com/package/memopaper-mcp) — MCP server for AI agents
