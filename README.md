@@ -16,6 +16,14 @@ memopaper init
 
 Enter your API key when prompted. Get one at [memopaper.dev](https://memopaper.dev) under **Dashboard → API Keys**.
 
+Config is saved to `~/.memopaper/config.json`:
+
+```json
+{
+  "api_key": "mp_..."
+}
+```
+
 ## Commands
 
 | Command | Description |
