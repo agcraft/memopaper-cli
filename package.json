@@ -13,7 +13,7 @@
     "url": "https://github.com/agcraft/memopaper.git",
     "directory": "memopaper-cli"
   },
-  "homepage": "https://memopaper.vercel.app",
+  "homepage": "https://memopaper.dev",
   "keywords": [
     "memo",
     "cli",
