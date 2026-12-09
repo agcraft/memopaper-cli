@@ -59,7 +59,11 @@ memopaper push -g work "text"        # push to a group (paid plans)
 memopaper push "cd ~/app && npm run dev"
 # server
 memopaper pop                        # prints it and deletes it
+memopaper pop -o notes.md            # save it to a file instead
+memopaper pop -o notes.md -f         # ...overwriting an existing file
 ```
+
+`-o` writes the memo exactly as stored (no extra newline). Because `pop` deletes the memo, the path is checked **before** popping: if the file already exists (without `-f`), is a directory, or its folder is missing, nothing is popped. If the write still fails afterwards, the memo's content is printed so it is not lost.
 
 ### `list` / `get`
 
