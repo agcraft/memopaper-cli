@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 import { program } from "commander"
 import { registerAddCommand } from "./commands/add.js"
+import { registerAliasCommand } from "./commands/alias.js"
+import { registerContactsCommand } from "./commands/contacts.js"
+import { registerGroupCommand } from "./commands/group.js"
 import { registerCopyCommand } from "./commands/copy.js"
 import { registerDeleteCommand } from "./commands/delete.js"
 import { registerGetCommand } from "./commands/get.js"
@@ -14,7 +17,7 @@ import { registerStatsCommand } from "./commands/stats.js"
 program
   .name("memopaper")
   .description("Terminal-to-terminal clipboard: push here, pop there. Memos expire on their own.")
-  .version("2.0.0")
+  .version("2.1.0")
 
 registerInitCommand(program)
 registerAddCommand(program)
@@ -26,5 +29,8 @@ registerLatestCommand(program)
 registerCopyCommand(program)
 registerOldestCommand(program)
 registerStatsCommand(program)
+registerAliasCommand(program)
+registerContactsCommand(program)
+registerGroupCommand(program)
 
 program.parse()

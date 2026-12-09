@@ -2,6 +2,7 @@ import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient } from "../client.js"
 import { resolveUuid } from "../resolve.js"
+import { parseGroup } from "../address.js"
 
 export function registerGetCommand(program: Command) {
   program
@@ -20,7 +21,7 @@ export function registerGetCommand(program: Command) {
       const client = new MemoApiClient(config.api_url, config.api_key)
 
       try {
-        const uuid = await resolveUuid(client, ref, options.group)
+        const uuid = await resolveUuid(client, ref, parseGroup(options.group))
         if (!uuid) {
           console.error(`No memo at index ${ref}`)
           process.exitCode = 1

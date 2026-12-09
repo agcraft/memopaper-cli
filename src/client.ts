@@ -1,22 +1,54 @@
 export interface Memo {
   id: string
   text: string
+  /** "inbox" or the name of a shared group */
   group: string
+  /** null = you; otherwise the sender ("@alias", an email, or "member") */
+  from: string | null
   size_bytes: number
   created_at: string
   expires_at: string
 }
 
+export type SendResult =
+  | { status: "delivered"; id: string; delivered: number; size_bytes: number; expires_at: string }
+  | { status: "request_sent" }
+  | { status: "no_recipients" }
+
+export interface Contact {
+  id: string
+  from: string
+  status: "pending" | "accepted" | "blocked"
+  created_at: string
+}
+
+export interface GroupSummary {
+  name: string
+  role: "owner" | "admin" | "member"
+  status: "active" | "invited"
+  send_policy: "admins" | "members"
+  members: number
+}
+
+export interface GroupMember {
+  user: string
+  role: "owner" | "admin" | "member"
+  status: "active" | "invited"
+}
+
 export interface Usage {
   total: number
   plan: string
+  alias: string | null
+  can_send_others: boolean
+  received: number
+  max_inbound: number
   memos: number
   max_memos: number
   bytes: number
   max_total_bytes: number
   max_memo_bytes: number
   ttl_seconds: number
-  groups_enabled: boolean
   groups: { group: string; count: number }[]
 }
 
@@ -29,6 +61,7 @@ function assertMemo(value: unknown): Memo {
     typeof v.id !== "string" || !UUID_REGEX.test(v.id) ||
     typeof v.text !== "string" ||
     typeof v.group !== "string" ||
+    (v.from !== null && typeof v.from !== "string") ||
     typeof v.expires_at !== "string"
   ) {
     throw new Error("Unexpected response format from API")
@@ -72,12 +105,16 @@ export class MemoApiClient {
     return body as T
   }
 
-  async create(data: { text: string; group?: string }): Promise<Memo> {
-    const res = await this.request<unknown>("/memos", {
+  /** No target = send to yourself. `to` = "@alias" or email, `group` = a shared group. */
+  async create(data: { text: string; to?: string; group?: string }): Promise<SendResult> {
+    const res = await this.request<SendResult>("/memos", {
       method: "POST",
       body: JSON.stringify(data),
     })
-    return assertMemo(res)
+    if (!res || !["delivered", "request_sent", "no_recipients"].includes(res.status)) {
+      throw new Error("Unexpected response format from API")
+    }
+    return res
   }
 
   async list(params: { group?: string; limit?: number; offset?: number; order?: "asc" | "desc" } = {}): Promise<{ data: Memo[]; total: number }> {
@@ -111,6 +148,85 @@ export class MemoApiClient {
 
   async stats(): Promise<Usage> {
     return this.request("/memos/stats")
+  }
+
+  // ---- alias ----
+  async setAlias(alias: string | null): Promise<string | null> {
+    const res = await this.request<{ alias: string | null }>("/me", {
+      method: "PATCH",
+      body: JSON.stringify({ alias }),
+    })
+    return res.alias
+  }
+
+  // ---- contacts: who may send to me ----
+  async contacts(status?: Contact["status"]): Promise<Contact[]> {
+    const qs = status ? `?status=${status}` : ""
+    return (await this.request<{ data: Contact[] }>(`/contacts${qs}`)).data
+  }
+
+  async respondContact(id: string, action: "accept" | "block" | "remove"): Promise<void> {
+    await this.request(`/contacts/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ action }),
+    })
+  }
+
+  // ---- groups ----
+  private group(name: string, suffix = ""): string {
+    return `/groups/${encodeURIComponent(name)}${suffix}`
+  }
+
+  async groups(): Promise<GroupSummary[]> {
+    return (await this.request<{ data: GroupSummary[] }>("/groups")).data
+  }
+
+  async createGroup(name: string, sendPolicy: "admins" | "members"): Promise<void> {
+    await this.request("/groups", { method: "POST", body: JSON.stringify({ name, send_policy: sendPolicy }) })
+  }
+
+  async members(name: string): Promise<GroupMember[]> {
+    return (await this.request<{ data: GroupMember[] }>(this.group(name))).data
+  }
+
+  async setSendPolicy(name: string, sendPolicy: "admins" | "members"): Promise<void> {
+    await this.request(this.group(name), { method: "PATCH", body: JSON.stringify({ send_policy: sendPolicy }) })
+  }
+
+  async deleteGroup(name: string): Promise<void> {
+    await this.request(this.group(name), { method: "DELETE" })
+  }
+
+  async invite(name: string, user: string): Promise<void> {
+    await this.request(this.group(name, "/members"), { method: "POST", body: JSON.stringify({ user }) })
+  }
+
+  async kick(name: string, user: string): Promise<void> {
+    await this.request(this.group(name, "/members"), { method: "DELETE", body: JSON.stringify({ user }) })
+  }
+
+  async setRole(name: string, user: string, role: "admin" | "member"): Promise<void> {
+    await this.request(this.group(name, "/members"), { method: "PATCH", body: JSON.stringify({ user, role }) })
+  }
+
+  async acceptInvite(name: string): Promise<void> {
+    await this.request(this.group(name, "/accept"), { method: "POST" })
+  }
+
+  async declineInvite(name: string, block: boolean): Promise<void> {
+    await this.request(this.group(name, "/decline"), { method: "POST", body: JSON.stringify({ block }) })
+  }
+
+  async leave(name: string): Promise<void> {
+    await this.request(this.group(name, "/leave"), { method: "POST" })
+  }
+
+  async createCode(name: string, opts: { expires_in_hours?: number; max_uses?: number }): Promise<{ code: string; expires_at: string; max_uses: number }> {
+    return this.request(this.group(name, "/codes"), { method: "POST", body: JSON.stringify(opts) })
+  }
+
+  async join(code: string): Promise<string> {
+    return (await this.request<{ group: string }>("/groups/join", { method: "POST", body: JSON.stringify({ code }) })).group
   }
 }
 

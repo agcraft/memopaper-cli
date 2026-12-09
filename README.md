@@ -26,7 +26,7 @@ Config is saved to `~/.memopaper/config.json`:
 
 ## Free plan limits
 
-Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB** per memo, each memo lives **1 hour**, `inbox` group only. Run `memopaper stats` to see your usage.
+Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB** per memo, each memo lives **1 hour**, your own terminals only. Free accounts can still **receive** memos from paid users. Sending to other users and groups is a paid feature. Run `memopaper stats` to see your usage.
 
 ## Commands
 
@@ -42,6 +42,9 @@ Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB*
 | `copy` | Copy the latest memo to the clipboard |
 | `delete <uuid\|index>` | Delete a memo |
 | `stats` | Show usage against your plan |
+| `alias [name]` | Show, set or `--clear` your alias |
+| `contacts` | People who asked to send to you (`accept`, `block`, `remove`) |
+| `group` | Shared groups (`create`, `invite`, `join`, `accept`, `leave`, ...) |
 
 ### `push`
 
@@ -49,7 +52,8 @@ Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB*
 memopaper push "text"                # push to inbox
 memopaper push --file notes.md       # push a file's contents
 echo "text" | memopaper push         # pipe from stdin
-memopaper push -g work "text"        # push to a group (paid plans)
+memopaper push --to @alice "text"   # send to a user (paid; see below)
+memopaper push -g deploy "text"      # send to a shared group, %deploy (paid)
 ```
 
 ### `pop`
@@ -68,7 +72,7 @@ memopaper pop -o notes.md -f         # ...overwriting an existing file
 ### `list` / `get`
 
 ```bash
-memopaper list              # 1. @inbox  cd ~/app && npm run dev  (52m left)
+memopaper list              # 1. inbox  cd ~/app && npm run dev  (52m left)
 memopaper get 1             # latest memo
 memopaper get <uuid>        # by UUID
 ```
@@ -81,10 +85,36 @@ memopaper copy              # copy latest memo to the clipboard
 
 Supports macOS (`pbcopy`), Linux (`xclip`), and Windows (PowerShell).
 
+## Sending to other people (paid plans)
+
+Addresses: **`@alias`** or an email for a person, **`%name`** for a group. The prefixes are optional (`--to alice`, `-g deploy`) because shells treat some characters specially: **PowerShell drops a bare `@alice`**, so quote it (`'@alice'`) or use `--to alice`. `%name` works unquoted in bash, zsh, PowerShell and cmd.
+
+**People need to agree first.** The first time you send to someone, no memo is stored; they get a request and see you under `memopaper contacts`. Once they `accept`, your memos are delivered. You get the same answer whether the address exists, is pending or has blocked you, so nobody can use it to find out who has an account.
+
+```bash
+memopaper alias bob                  # people can now reach you as @bob (your email stops working as an address)
+memopaper contacts                   # 1. @alice [pending]
+memopaper contacts accept 1
+```
+
+**Groups** are closed: you join by accepting an invite or redeeming a code, and that is your consent.
+
+```bash
+memopaper group create deploy
+memopaper group invite deploy @alice
+memopaper group code deploy --uses 5   # prints a code to share
+memopaper group join mpg_xxxxxxxx      # whoever has the code
+memopaper push -g deploy "release 1.4 is out"
+memopaper pop -g deploy
+```
+
+By default only the owner and admins can send into a group (`group policy deploy members` lets everyone). Free accounts can be members and read, but not send. Group memos expire after the sender's plan TTL (7 days on paid plans).
+
 ## Upgrading from 1.x
 
 - `add` is now `push` (`add` still works).
 - `edit` and `--public` were removed; memos are private and short-lived.
+- `-g` now means a shared group (`%name`), not a personal label; free accounts use the plain inbox.
 - Requires the memopaper server with ephemeral storage (expiring memos).
 
 ## Related

@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient, formatBytes } from "../client.js"
+import { parseGroup, groupTag } from "../address.js"
 import { assertWritable, writeMemoFile, OutputPathError } from "../output.js"
 
 export function registerPopCommand(program: Command) {
@@ -42,7 +43,7 @@ export function registerPopCommand(program: Command) {
 
       let memo
       try {
-        memo = await client.pop(options.group)
+        memo = await client.pop(parseGroup(options.group))
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to pop: ${message}`)
@@ -57,7 +58,7 @@ export function registerPopCommand(program: Command) {
 
       try {
         writeMemoFile(options.output, memo.text, options.force ?? false)
-        console.log(`✓ popped [@${memo.group}] ${memo.id} → ${options.output} (${formatBytes(Buffer.byteLength(memo.text, "utf-8"))})`)
+        console.log(`✓ popped [${groupTag(memo.group)}]${memo.from ? " from " + memo.from : ""} ${memo.id} → ${options.output} (${formatBytes(Buffer.byteLength(memo.text, "utf-8"))})`)
       } catch (err: unknown) {
         // The memo is already deleted server-side: never lose it.
         const message = err instanceof Error ? err.message : String(err)

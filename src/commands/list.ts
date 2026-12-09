@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient, timeLeft } from "../client.js"
+import { parseGroup, groupTag } from "../address.js"
 
 export function registerListCommand(program: Command) {
   program
@@ -21,12 +22,12 @@ export function registerListCommand(program: Command) {
 
       try {
         const result = await client.list({
-          group: options.group,
+          group: parseGroup(options.group),
           limit: parseInt(options.limit, 10),
         })
 
         if (result.data.length === 0) {
-          console.error(options.group ? `No memos in @${options.group}` : "No memos")
+          console.error(options.group ? `No memos in ${groupTag(parseGroup(options.group)!)}` : "No memos")
           process.exitCode = 1
           return
         }
@@ -35,7 +36,7 @@ export function registerListCommand(program: Command) {
           const m = result.data[i]!
           const firstLine = m.text.split("\n", 1)[0] ?? ""
           const preview = firstLine.length > 70 ? firstLine.slice(0, 70) + "…" : firstLine
-          console.log(`${i + 1}. @${m.group}  ${preview}  (${timeLeft(m.expires_at)})`)
+          console.log(`${i + 1}. ${groupTag(m.group)}${m.from ? " from " + m.from : ""}  ${preview}  (${timeLeft(m.expires_at)})`)
         }
         console.log(`\n${result.data.length} / ${result.total} memos`)
       } catch (err: unknown) {

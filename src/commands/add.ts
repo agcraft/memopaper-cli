@@ -2,7 +2,8 @@ import { fstatSync } from "fs"
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { readFromFile, readFromStdin, validateInput, safeTruncate, promptConfirm } from "../input.js"
-import { MemoApiClient, timeLeft } from "../client.js"
+import { MemoApiClient, timeLeft, type SendResult } from "../client.js"
+import { parseGroup, parseUser } from "../address.js"
 
 function isStdinInteractive(): boolean {
   try {
@@ -44,14 +45,42 @@ export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAdd
   return safeTruncate(content, maxBytes)
 }
 
+/** Human-readable outcome of a push. Same wording for every "request_sent" so it never hints whether an address exists. */
+export function describeSend(result: SendResult, target: { to?: string; group?: string }): { text: string; ok: boolean } {
+  if (result.status === "request_sent") {
+    return {
+      ok: true,
+      text: `✓ request sent. Nothing is delivered to ${target.to} until they approve you; the memo was not stored. Run 'memopaper push' again after they accept.`,
+    }
+  }
+  if (result.status === "no_recipients") {
+    return { ok: false, text: `Nobody in %${target.group} can receive it right now (members are full or none are active).` }
+  }
+  const left = timeLeft(result.expires_at)
+  if (target.group) return { ok: true, text: `✓ sent to %${target.group} (${result.delivered} member${result.delivered === 1 ? "" : "s"}, ${left})` }
+  if (target.to) return { ok: true, text: `✓ sent to ${target.to} (${left})` }
+  return { ok: true, text: `✓ pushed [inbox] ${result.id} (${left})` }
+}
+
 export function registerAddCommand(program: Command) {
   program
     .command("push [text]")
     .alias("add")
-    .description("Push a memo (text, --file, or stdin) for your other terminals to pop")
+    .description("Push a memo (text, --file, or stdin) to your other terminals, or send it to a user (--to) or group (-g)")
     .option("--file <path>", "read content from file (e.g. a .md file)")
-    .option("-g, --group <group>", "group (default: inbox; other groups need a paid plan)")
-    .action(async (text: string | undefined, options: { file?: string; group?: string }) => {
+    .option("-t, --to <user>", "send to a user: @alias or email (paid plan; they must approve you first)")
+    .option("-g, --group <group>", "send to a shared group, e.g. -g deploy or -g %deploy (paid plan)")
+    .action(async (text: string | undefined, options: { file?: string; to?: string; group?: string }) => {
+      if (options.to && options.group) {
+        console.error("Use either --to or --group, not both")
+        process.exitCode = 4
+        return
+      }
+      const target = {
+        to: options.to ? parseUser(options.to) : undefined,
+        group: parseGroup(options.group),
+      }
+
       const config = readConfig()
 
       // stdin detection: skip stdin if --file or text arg is given, or if TTY
@@ -92,8 +121,10 @@ export function registerAddCommand(program: Command) {
       const client = new MemoApiClient(config.api_url, config.api_key)
 
       try {
-        const memo = await client.create({ text: content, group: options.group })
-        console.log(`✓ pushed [@${memo.group}] ${memo.id} (${timeLeft(memo.expires_at)})`)
+        const result = await client.create({ text: content, ...target })
+        const out = describeSend(result, target)
+        if (out.ok) console.log(out.text)
+        else { console.error(out.text); process.exitCode = 1 }
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to push: ${message}`)

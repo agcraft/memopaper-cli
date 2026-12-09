@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient } from "../client.js"
+import { parseGroup, groupTag } from "../address.js"
 
 export function registerLatestCommand(program: Command) {
   program
@@ -19,10 +20,10 @@ export function registerLatestCommand(program: Command) {
       const client = new MemoApiClient(config.api_url, config.api_key)
 
       try {
-        const result = await client.list({ group: options.group, limit: 1 })
+        const result = await client.list({ group: parseGroup(options.group), limit: 1 })
 
         if (!result.data[0]) {
-          console.error(options.group ? `No memos in @${options.group}` : "No memos")
+          console.error(options.group ? `No memos in ${groupTag(parseGroup(options.group)!)}` : "No memos")
           process.exitCode = 1
           return
         }
