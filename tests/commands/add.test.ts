@@ -20,13 +20,13 @@ describe("buildAddText", () => {
   it("--file과 텍스트 인자 동시 사용 시 에러", async () => {
     await expect(
       buildAddText({ text: "hello", file: "./foo.txt", stdinText: null, maxBytes: 2048 })
-    ).rejects.toThrow("--file과 텍스트 인자는 동시에 사용할 수 없습니다")
+    ).rejects.toThrow("--file and text argument cannot be used together")
   })
 
   it("--file과 stdin 동시 사용 시 에러", async () => {
     await expect(
       buildAddText({ text: undefined, file: "./foo.txt", stdinText: "piped", maxBytes: 2048 })
-    ).rejects.toThrow("stdin과 --file은 동시에 사용할 수 없습니다")
+    ).rejects.toThrow("stdin and --file cannot be used together")
   })
 
   it("stdinText가 maxBytes 이하면 그대로 반환", async () => {

@@ -31,8 +31,14 @@ describe("config", () => {
     expect(config).toEqual(defaultConfig)
   })
 
-  it("max_bytes 기본값은 2048", () => {
-    expect(defaultConfig.max_bytes).toBe(2048)
+  it("max_bytes 기본값은 256KB", () => {
+    expect(defaultConfig.max_bytes).toBe(262144)
+  })
+
+  it("init이 저장했던 옛 기본값 2048은 새 기본값으로 올림", () => {
+    mkdirSync(CONFIG_DIR, { recursive: true })
+    writeFileSync(CONFIG_PATH, JSON.stringify({ api_url: "x", api_key: "y", max_bytes: 2048 }))
+    expect(readConfig().max_bytes).toBe(262144)
   })
 
   it("저장한 config를 다시 읽으면 동일", () => {
@@ -41,10 +47,10 @@ describe("config", () => {
     expect(readConfig()).toEqual(cfg)
   })
 
-  it("config에 max_bytes 없으면 기본값 2048로 채움", () => {
+  it("config에 max_bytes 없으면 기본값으로 채움", () => {
     mkdirSync(CONFIG_DIR, { recursive: true })
     writeFileSync(CONFIG_PATH, JSON.stringify({ api_url: "x", api_key: "y" }))
     const config = readConfig()
-    expect(config.max_bytes).toBe(2048)
+    expect(config.max_bytes).toBe(262144)
   })
 })

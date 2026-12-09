@@ -1,6 +1,6 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
-import { MemoApiClient } from "../client.js"
+import { MemoApiClient, timeLeft } from "../client.js"
 
 export function registerListCommand(program: Command) {
   program
@@ -33,8 +33,9 @@ export function registerListCommand(program: Command) {
 
         for (let i = 0; i < result.data.length; i++) {
           const m = result.data[i]!
-          const preview = m.text.length > 80 ? m.text.slice(0, 80) + "…" : m.text
-          console.log(`${i + 1}. @${m.group}  ${preview}`)
+          const firstLine = m.text.split("\n", 1)[0] ?? ""
+          const preview = firstLine.length > 70 ? firstLine.slice(0, 70) + "…" : firstLine
+          console.log(`${i + 1}. @${m.group}  ${preview}  (${timeLeft(m.expires_at)})`)
         }
         console.log(`\n${result.data.length} / ${result.total} memos`)
       } catch (err: unknown) {

@@ -1,7 +1,7 @@
 {
   "name": "memopaper",
-  "version": "1.0.0",
-  "description": "CLI-first cross-device memo buffer for developers and agents",
+  "version": "2.0.0",
+  "description": "Terminal-to-terminal clipboard for developers and agents: push here, pop there",
   "type": "module",
   "bin": { "memopaper": "./dist/index.js" },
   "files": [
@@ -16,6 +16,7 @@
   "homepage": "https://memopaper.dev",
   "keywords": [
     "memo",
+    "clipboard",
     "cli",
     "terminal",
     "cross-device",

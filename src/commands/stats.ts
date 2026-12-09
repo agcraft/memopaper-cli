@@ -1,11 +1,17 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
-import { MemoApiClient } from "../client.js"
+import { MemoApiClient, formatBytes } from "../client.js"
+
+function formatTtl(seconds: number): string {
+  if (seconds % 86400 === 0) return `${seconds / 86400}d`
+  if (seconds % 3600 === 0) return `${seconds / 3600}h`
+  return `${Math.round(seconds / 60)}m`
+}
 
 export function registerStatsCommand(program: Command) {
   program
     .command("stats")
-    .description("Show memo count by group")
+    .description("Show usage against your plan's quota")
     .action(async () => {
       const config = readConfig()
 
@@ -18,9 +24,11 @@ export function registerStatsCommand(program: Command) {
       const client = new MemoApiClient(config.api_url, config.api_key)
 
       try {
-        const stats = await client.stats()
-        console.log(`Total: ${stats.total}`)
-        for (const { group, count } of stats.groups) {
+        const s = await client.stats()
+        console.log(`Plan:    ${s.plan} (memos expire after ${formatTtl(s.ttl_seconds)})`)
+        console.log(`Memos:   ${s.memos} / ${s.max_memos}`)
+        console.log(`Storage: ${formatBytes(s.bytes)} / ${formatBytes(s.max_total_bytes)}  (max ${formatBytes(s.max_memo_bytes)} per memo)`)
+        for (const { group, count } of s.groups) {
           console.log(`  @${group}: ${count}`)
         }
       } catch (err: unknown) {

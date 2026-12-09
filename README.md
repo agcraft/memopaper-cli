@@ -1,6 +1,6 @@
 # memopaper
 
-CLI client for [memopaper](https://memopaper.dev) — store and retrieve memos from your terminal.
+CLI client for [memopaper](https://memopaper.dev) — a terminal-to-terminal clipboard. Push text in one terminal, pop it in another. Memos are Markdown files that expire on their own.
 
 ## Installation
 
@@ -24,63 +24,64 @@ Config is saved to `~/.memopaper/config.json`:
 }
 ```
 
+## Free plan limits
+
+Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB** per memo, each memo lives **1 hour**, `inbox` group only. Run `memopaper stats` to see your usage.
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
 | `init` | Configure API key |
-| `add` | Save a memo |
-| `list` | List memos |
+| `push` (alias `add`) | Push a memo |
+| `pop` | Get and delete the latest memo |
+| `list` | List live memos with time left |
 | `get <uuid\|index>` | Get a memo by UUID or index (1=latest) |
 | `latest` | Get the latest memo |
 | `oldest` | Get the oldest memo |
-| `pop` | Get and delete the latest memo |
+| `copy` | Copy the latest memo to the clipboard |
 | `delete <uuid\|index>` | Delete a memo |
-| `edit <uuid\|index> <text>` | Edit a memo's text |
-| `copy` | Copy the latest memo to clipboard |
-| `stats` | Show memo count by group |
+| `stats` | Show usage against your plan |
 
-### `add`
+### `push`
 
 ```bash
-memopaper add "text"                   # save to inbox
-memopaper add -g work "text"           # save to a group
-memopaper add --public "text"          # save as public
-memopaper add --file path/to/file.txt  # save file contents
-echo "text" | memopaper add            # pipe from stdin
-```
-
-### `list`
-
-```bash
-memopaper list              # list inbox
-memopaper list -g work      # list a group
-memopaper list -n 50        # show up to 50 memos
-```
-
-### `get`
-
-```bash
-memopaper get 1             # latest memo
-memopaper get 2 -g work     # 2nd latest in @work
-memopaper get <uuid>        # by UUID
+memopaper push "text"                # push to inbox
+memopaper push --file notes.md       # push a file's contents
+echo "text" | memopaper push         # pipe from stdin
+memopaper push -g work "text"        # push to a group (paid plans)
 ```
 
 ### `pop`
 
 ```bash
-memopaper pop               # read + delete latest from inbox
-memopaper pop -g work       # read + delete latest from @work
+# laptop
+memopaper push "cd ~/app && npm run dev"
+# server
+memopaper pop                        # prints it and deletes it
+```
+
+### `list` / `get`
+
+```bash
+memopaper list              # 1. @inbox  cd ~/app && npm run dev  (52m left)
+memopaper get 1             # latest memo
+memopaper get <uuid>        # by UUID
 ```
 
 ### `copy`
 
 ```bash
-memopaper copy              # copy latest memo to clipboard
-memopaper copy -g work      # copy latest from @work
+memopaper copy              # copy latest memo to the clipboard
 ```
 
 Supports macOS (`pbcopy`), Linux (`xclip`), and Windows (PowerShell).
+
+## Upgrading from 1.x
+
+- `add` is now `push` (`add` still works).
+- `edit` and `--public` were removed; memos are private and short-lived.
+- Requires the memopaper server with ephemeral storage (expiring memos).
 
 ## Related
 

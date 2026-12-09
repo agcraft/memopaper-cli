@@ -2,7 +2,7 @@ import { fstatSync } from "fs"
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { readFromFile, readFromStdin, validateInput, safeTruncate, promptConfirm } from "../input.js"
-import { MemoApiClient } from "../client.js"
+import { MemoApiClient, timeLeft } from "../client.js"
 
 function isStdinInteractive(): boolean {
   try {
@@ -46,12 +46,12 @@ export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAdd
 
 export function registerAddCommand(program: Command) {
   program
-    .command("add [text]")
-    .description("Add a memo")
-    .option("--file <path>", "read content from file")
-    .option("-g, --group <group>", "group (default: inbox)")
-    .option("--public", "save as public memo")
-    .action(async (text: string | undefined, options: { file?: string; group?: string; public?: boolean }) => {
+    .command("push [text]")
+    .alias("add")
+    .description("Push a memo (text, --file, or stdin) for your other terminals to pop")
+    .option("--file <path>", "read content from file (e.g. a .md file)")
+    .option("-g, --group <group>", "group (default: inbox; other groups need a paid plan)")
+    .action(async (text: string | undefined, options: { file?: string; group?: string }) => {
       const config = readConfig()
 
       // stdin detection: skip stdin if --file or text arg is given, or if TTY
@@ -92,15 +92,11 @@ export function registerAddCommand(program: Command) {
       const client = new MemoApiClient(config.api_url, config.api_key)
 
       try {
-        const memo = await client.create({
-          text: content,
-          group: options.group,
-          visibility: options.public ? "public" : "private",
-        })
-        console.log(`✓ saved [@${memo.group}] ${memo.id}`)
+        const memo = await client.create({ text: content, group: options.group })
+        console.log(`✓ pushed [@${memo.group}] ${memo.id} (${timeLeft(memo.expires_at)})`)
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
-        console.error(`Failed to save: ${message}`)
+        console.error(`Failed to push: ${message}`)
         process.exitCode = 1
       }
     })
