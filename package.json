@@ -1,6 +1,6 @@
 {
   "name": "memopaper",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Terminal-to-terminal clipboard for developers and agents: push here, pop there",
   "type": "module",
   "bin": { "memopaper": "./dist/index.js" },

@@ -11,10 +11,21 @@ npm install -g memopaper
 ## Setup
 
 ```bash
-memopaper init
+memopaper login
 ```
 
-Enter your API key when prompted. Get one at [memopaper.dev](https://memopaper.dev) under **Dashboard → API Keys**.
+`login` prints a short code and a URL. Open the URL on any device where you are signed in, check that the device name is yours, and approve. The terminal then receives its own API key; there is nothing to copy. It works over SSH too, because the browser can be on a different machine.
+
+```
+  Open  https://memopaper.dev/device
+  Enter K7M2-9QXP
+Approve only if you started this login. Waiting (expires in 10 min)...
+✓ logged in.
+```
+
+Every device gets its own key, named after the machine (`--name` to change it). It appears in the dashboard under **API Keys** with a `login` badge, and `memopaper logout` revokes it. Approve only logins you started yourself: an approved device has full access to your memos.
+
+Prefer to manage a key by hand (CI, scripts)? Create one under **Dashboard → API Keys** and run `memopaper init`.
 
 Config is saved to `~/.memopaper/config.json`:
 
@@ -32,7 +43,9 @@ Up to **10 memos** (pushing an 11th drops the oldest), **1 MB** total, **256 KB*
 
 | Command | Description |
 |---------|-------------|
-| `init` | Configure API key |
+| `login` | Log in this device through your browser (no key to copy) |
+| `logout` | Revoke this device's key and remove it from the config |
+| `init` | Configure an API key by hand (CI, scripts) |
 | `push` (alias `add`) | Push a memo |
 | `pop` | Get and delete the latest memo |
 | `list` | List live memos with time left |

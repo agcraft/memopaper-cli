@@ -10,6 +10,7 @@ import { registerGetCommand } from "./commands/get.js"
 import { registerInitCommand } from "./commands/init.js"
 import { registerLatestCommand } from "./commands/latest.js"
 import { registerListCommand } from "./commands/list.js"
+import { registerLoginCommand } from "./commands/login.js"
 import { registerOldestCommand } from "./commands/oldest.js"
 import { registerPopCommand } from "./commands/pop.js"
 import { registerStatsCommand } from "./commands/stats.js"
@@ -17,9 +18,10 @@ import { registerStatsCommand } from "./commands/stats.js"
 program
   .name("memopaper")
   .description("Terminal-to-terminal clipboard: push here, pop there. Memos expire on their own.")
-  .version("2.1.0")
+  .version("2.2.0")
 
 registerInitCommand(program)
+registerLoginCommand(program)
 registerAddCommand(program)
 registerListCommand(program)
 registerGetCommand(program)
