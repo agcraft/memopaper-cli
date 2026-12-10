@@ -1,7 +1,7 @@
 import { fstatSync } from "fs"
 import { Command } from "commander"
 import { readConfig } from "../config.js"
-import { readFromFile, readFromStdin, validateInput, safeTruncate, promptConfirm } from "../input.js"
+import { readFromFile, readFromStdin, validateInput, safeTruncate, countBytes, promptConfirm } from "../input.js"
 import { MemoApiClient, timeLeft, type SendResult } from "../client.js"
 import { parseGroup, parseUser } from "../address.js"
 
@@ -13,14 +13,19 @@ function isStdinInteractive(): boolean {
   }
 }
 
+// Every plan accepts this much, so smaller memos need no lookup.
+const SMALLEST_PLAN_LIMIT = 256 * 1024
+
 export interface BuildAddTextOptions {
   text: string | undefined
   file: string | undefined
   stdinText: string | null
   maxBytes: number
+  /** The account's per-memo limit, asked only for large input. */
+  planLimit?: () => Promise<number>
 }
 
-export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAddTextOptions): Promise<string | null> {
+export async function buildAddText({ text, file, stdinText, maxBytes, planLimit }: BuildAddTextOptions): Promise<string | null> {
   if (file && text) throw Object.assign(new Error("--file and text argument cannot be used together"), { code: "CONFLICTING_OPTIONS" })
   if (file && stdinText) throw Object.assign(new Error("stdin and --file cannot be used together"), { code: "CONFLICTING_OPTIONS" })
 
@@ -34,15 +39,21 @@ export async function buildAddText({ text, file, stdinText, maxBytes }: BuildAdd
     content = text ?? ""
   }
 
-  const validation = validateInput(content, maxBytes)
+  let limit = maxBytes
+  if (planLimit && countBytes(content) > SMALLEST_PLAN_LIMIT) {
+    // If the lookup fails, the server still enforces the limit on push.
+    limit = Math.min(maxBytes, await planLimit().catch(() => maxBytes))
+  }
+
+  const validation = validateInput(content, limit)
   if (validation.ok) return validation.text
 
   const { bytes } = validation
   const confirmed = await promptConfirm(
-    `Input is ${bytes} bytes (max ${maxBytes}). Truncate and save? [y/N] `
+    `Input is ${bytes} bytes (max ${limit}). Truncate and save? [y/N] `
   )
   if (!confirmed) return null
-  return safeTruncate(content, maxBytes)
+  return safeTruncate(content, limit)
 }
 
 /** Human-readable outcome of a push. Same wording for every "request_sent" so it never hints whether an address exists. */
@@ -93,6 +104,9 @@ export function registerAddCommand(program: Command) {
           file: options.file,
           stdinText,
           maxBytes: config.max_bytes,
+          planLimit: config.api_key
+            ? async () => (await new MemoApiClient(config.api_url, config.api_key).stats()).max_memo_bytes
+            : undefined,
         })
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)

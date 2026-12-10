@@ -12,14 +12,15 @@ export interface Config {
 }
 
 // Client-side pre-check only; the server enforces the real per-plan limit.
+// The default is the largest any plan allows.
 export const defaultConfig: Config = {
   api_url: "https://memopaper.dev",
   api_key: "",
-  max_bytes: 262144,
+  max_bytes: 1048576,
 }
 
-// `init` used to write the old 2048-byte default into config.json.
-const LEGACY_DEFAULT_MAX_BYTES = 2048
+// `init` used to write the default of its time into config.json.
+const LEGACY_DEFAULT_MAX_BYTES = [2048, 262144]
 
 export function readConfig(): Config {
   if (!existsSync(CONFIG_PATH)) return { ...defaultConfig }
@@ -32,7 +33,7 @@ export function readConfig(): Config {
       typeof merged.max_bytes !== "number" ||
       !Number.isInteger(merged.max_bytes) ||
       merged.max_bytes <= 0 ||
-      merged.max_bytes === LEGACY_DEFAULT_MAX_BYTES
+      LEGACY_DEFAULT_MAX_BYTES.includes(merged.max_bytes)
     ) {
       merged.max_bytes = defaultConfig.max_bytes
     }

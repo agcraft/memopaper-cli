@@ -46,4 +46,23 @@ describe("buildAddText", () => {
     const result = await buildAddText({ text: "안녕하세요", file: undefined, stdinText: null, maxBytes: 6 })
     expect(result).toBeNull()
   })
+
+  const big = "a".repeat(300 * 1024)
+
+  it("플랜 한도가 크면 256KB 넘는 내용도 그대로 반환", async () => {
+    const result = await buildAddText({ text: big, file: undefined, stdinText: null, maxBytes: 1048576, planLimit: async () => 1048576 })
+    expect(result).toBe(big)
+  })
+
+  it("플랜 한도를 넘으면 그 한도로 자름", async () => {
+    vi.mocked(inputModule.promptConfirm).mockResolvedValueOnce(true)
+    const result = await buildAddText({ text: big, file: undefined, stdinText: null, maxBytes: 1048576, planLimit: async () => 262144 })
+    expect(result).toHaveLength(262144)
+  })
+
+  it("작은 내용은 플랜 한도를 묻지 않음", async () => {
+    const planLimit = vi.fn()
+    await buildAddText({ text: "hi", file: undefined, stdinText: null, maxBytes: 1048576, planLimit })
+    expect(planLimit).not.toHaveBeenCalled()
+  })
 })
