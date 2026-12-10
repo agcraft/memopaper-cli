@@ -4,7 +4,7 @@
   "description": "Terminal-to-terminal clipboard for developers and agents: push here, pop there",
   "type": "module",
   "bin": {
-    "memopaper": "./dist/index.js"
+    "memopaper": "dist/index.js"
   },
   "files": [
     "dist"
@@ -12,7 +12,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/agcraft/memopaper.git",
+    "url": "git+https://github.com/agcraft/memopaper.git",
     "directory": "memopaper-cli"
   },
   "homepage": "https://memopaper.dev",
