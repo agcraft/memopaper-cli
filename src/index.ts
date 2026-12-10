@@ -18,7 +18,7 @@ import { registerStatsCommand } from "./commands/stats.js"
 program
   .name("memopaper")
   .description("Terminal-to-terminal clipboard: push here, pop there. Memos expire on their own.")
-  .version("2.2.0")
+  .version("2.2.1")
 
 registerInitCommand(program)
 registerLoginCommand(program)

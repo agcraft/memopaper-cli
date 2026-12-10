@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient, timeLeft } from "../client.js"
+import { forTerminal } from "../terminal.js"
 import { parseGroup, groupTag } from "../address.js"
 
 export function registerListCommand(program: Command) {
@@ -36,7 +37,7 @@ export function registerListCommand(program: Command) {
           const m = result.data[i]!
           const firstLine = m.text.split("\n", 1)[0] ?? ""
           const preview = firstLine.length > 70 ? firstLine.slice(0, 70) + "…" : firstLine
-          console.log(`${i + 1}. ${groupTag(m.group)}${m.from ? " from " + m.from : ""}  ${preview}  (${timeLeft(m.expires_at)})`)
+          console.log(`${i + 1}. ${groupTag(m.group)}${m.from ? " from " + m.from : ""}  ${forTerminal(preview)}  (${timeLeft(m.expires_at)})`)
         }
         console.log(`\n${result.data.length} / ${result.total} memos`)
       } catch (err: unknown) {

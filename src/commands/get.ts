@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient } from "../client.js"
+import { forTerminal } from "../terminal.js"
 import { resolveUuid } from "../resolve.js"
 import { parseGroup } from "../address.js"
 
@@ -28,7 +29,7 @@ export function registerGetCommand(program: Command) {
           return
         }
         const memo = await client.get(uuid)
-        process.stdout.write(memo.text + "\n")
+        process.stdout.write(forTerminal(memo.text) + "\n")
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to fetch: ${message}`)

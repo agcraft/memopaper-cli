@@ -1,6 +1,7 @@
 import { Command } from "commander"
 import { readConfig } from "../config.js"
 import { MemoApiClient, formatBytes } from "../client.js"
+import { forTerminal } from "../terminal.js"
 import { parseGroup, groupTag } from "../address.js"
 import { assertWritable, writeMemoFile, OutputPathError } from "../output.js"
 
@@ -52,7 +53,7 @@ export function registerPopCommand(program: Command) {
       }
 
       if (!options.output) {
-        process.stdout.write(memo.text + "\n")
+        process.stdout.write(forTerminal(memo.text) + "\n")
         return
       }
 
@@ -64,7 +65,7 @@ export function registerPopCommand(program: Command) {
         const message = err instanceof Error ? err.message : String(err)
         console.error(`Failed to write ${options.output}: ${message}`)
         console.error("The memo was already popped. Its content follows so it is not lost:")
-        process.stdout.write(memo.text + "\n")
+        process.stdout.write(forTerminal(memo.text) + "\n")
         process.exitCode = 1
       }
     })
