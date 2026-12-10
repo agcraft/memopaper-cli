@@ -1,6 +1,6 @@
 {
   "name": "memopaper",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "Terminal-to-terminal clipboard for developers and agents: push here, pop there",
   "type": "module",
   "bin": {
@@ -35,12 +35,13 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "commander": "^12.0.0"
+    "commander": "^12.0.0",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
-    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0",
     "tsx": "^4.7.0",
-    "vitest": "^1.4.0",
-    "@types/node": "^20.0.0"
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
   }
 }

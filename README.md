@@ -14,7 +14,7 @@ npm install -g memopaper
 memopaper login
 ```
 
-`login` prints a short code and a URL. Open the URL on any device where you are signed in, check that the device name is yours, and approve. The terminal then receives its own API key; there is nothing to copy. It works over SSH too, because the browser can be on a different machine.
+`login` prints a short code and a URL. Open the URL on any device where you are signed in (or scan the QR code shown in the terminal with your phone), check that the device name is yours, and approve. The terminal then receives its own API key; there is nothing to copy. It works over SSH too, because the browser can be on a different machine.
 
 ```
   Open  https://memopaper.dev/device

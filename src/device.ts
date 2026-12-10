@@ -1,4 +1,5 @@
 // Device login client (OAuth Device Authorization Grant, RFC 8628 style).
+import { terminalQr } from "./qr.js"
 
 export interface DeviceStart {
   device_code: string
@@ -16,6 +17,8 @@ interface Deps {
   sleep: (ms: number) => Promise<void>
   now: () => number
   print: (line: string) => void
+  /** Width of the screen; 0 when output is not a terminal (no QR code). */
+  columns: () => number
 }
 
 const defaultDeps: Deps = {
@@ -23,6 +26,7 @@ const defaultDeps: Deps = {
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   now: () => Date.now(),
   print: (l) => console.log(l),
+  columns: () => (process.stdout.isTTY ? process.stdout.columns : 0),
 }
 
 async function post(d: Deps, base: string, path: string, body: unknown) {
@@ -51,6 +55,12 @@ export async function deviceLogin(base: string, deviceName: string, overrides: P
   d.print("")
   d.print(`  Or open this link directly:  ${s.verification_uri_complete}`)
   d.print("")
+  const qr = terminalQr(s.verification_uri_complete, d.columns())
+  if (qr) {
+    d.print("  Or scan with your phone:")
+    d.print(qr)
+    d.print("")
+  }
   d.print(`Approve only if you started this login. Waiting (expires in ${Math.round(s.expires_in / 60)} min)...`)
 
   const deadline = d.now() + s.expires_in * 1000

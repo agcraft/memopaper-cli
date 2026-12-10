@@ -36,6 +36,14 @@ describe("deviceLogin", () => {
     expect(JSON.parse(h.f.mock.calls[1]![1].body)).toEqual({ device_code: "mpd_x" })
   })
 
+  it("adds a QR code only on a terminal wide enough for it", async () => {
+    for (const [width, shown] of [[80, true], [0, false]] as const) {
+      const h = harness([res(201, START), res(200, { api_key: "k" })])
+      await deviceLogin("https://x.test", "box", { ...h.deps, columns: () => width })
+      expect(h.lines.join("\n").includes("scan with your phone")).toBe(shown)
+    }
+  })
+
   it("backs off on slow_down", async () => {
     const h = harness([res(201, START), err(429, "SLOW_DOWN"), res(200, { api_key: "k" })])
     await deviceLogin("https://x.test", "box", h.deps)
